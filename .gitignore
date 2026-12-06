@@ -1,0 +1,16 @@
+# Notebooks Jupyter
+*.ipynb
+.ipynb_checkpoints/
+
+# Données personnelles
+data/sales_raw.csv
+
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+
+# Fichiers système macOS
+.DS_Store
+# Configuration locale VS Code
+.vscode/
+
