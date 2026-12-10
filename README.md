@@ -108,12 +108,12 @@ python pipeline.py
 
 Le pipeline réalise automatiquement les opérations suivantes :
 
-1. Extraction des données depuis les quatre sources.
-2. Nettoyage et validation des données.
-3. Suppression des données personnelles.
+1. Extraction des données de ventes et suppression immédiate des données personnelles.
+2. Extraction des données provenant des trois autres sources.
+3. Nettoyage et validation des données.
 4. Enrichissement des ventes.
 5. Calcul des chiffres d'affaires en GBP et en EUR.
-6. Agrégation des ventes par pays.
+6. Agrégation des ventes par pays et arrondi des montants financiers à deux décimales.
 7. Chargement des résultats dans la base SQLite finale.
 
 ### 5.3. Résultat
@@ -194,6 +194,8 @@ L'endpoint `/health` reste accessible sans authentification.
 
 Le token est défini directement dans le fichier `api.py` pour les besoins de cette démonstration pédagogique locale.
 
+La comparaison du token reçu avec le token attendu est réalisée à l'aide de la fonction `secrets.compare_digest()`, afin de limiter les risques d'attaques temporelles.
+
 Dans un environnement de production, le token devrait être conservé en dehors du code source, par exemple dans une variable d'environnement, et les communications devraient être sécurisées par HTTPS.
 
 ## 8. Authentification par clé SSH
@@ -235,7 +237,7 @@ Le fichier CSV source contient des données personnelles, notamment les noms et 
 
 Afin de respecter le principe de minimisation des données, les mesures suivantes ont été mises en place :
 
-- Suppression des colonnes `customer_first_name` et `customer_last_name` lors de la transformation des données.
+- Suppression des colonnes `customer_first_name` et `customer_last_name` immédiatement après l'extraction des données de ventes, avant leur nettoyage et leur transformation.
 - Stockage des résultats de ventes sous forme agrégée par pays dans la base finale.
 - Absence de noms et prénoms dans les données exposées par l'API.
 - Exclusion du fichier CSV brut et des notebooks Jupyter du versionnement Git à l'aide du fichier `.gitignore`.
@@ -255,5 +257,6 @@ Ces mesures permettent de limiter le traitement et la diffusion des données per
 ### 10.2. Pistes d'amélioration
 
 - Utiliser des prix et des taux de change historiques pour améliorer la précision des chiffres d'affaires.
+- Conserver un historique des taux de change dans la base SQLite afin d'améliorer la traçabilité des conversions monétaires.
 - Automatiser l'exécution périodique du pipeline.
 - Mettre en place une gestion sécurisée du token API pour une utilisation en production.

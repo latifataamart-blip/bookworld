@@ -13,4 +13,6 @@ __pycache__/
 .DS_Store
 # Configuration locale VS Code
 .vscode/
+# Rapport individuel
+Rapport_final_BookWorld.docx
 

@@ -103,7 +103,7 @@ def extract_books(url):
         books = soup.find_all("article", class_="product_pod")
 
         # Vérifier la présence de livres
-        if not books: #permet donc de détecter une liste vide.
+        if not books: 
             raise ValueError("Aucun livre trouvé sur la page.")
 
         books_data = []
@@ -171,7 +171,6 @@ def extract_exchange_rate(api_url, base="GBP", target="EUR"):
         # Vérifier le taux de change
         if not math.isfinite(exchange_rate) or exchange_rate <= 0:
             raise ValueError("Taux de change invalide.")
-#La méthode math.isfinite() vérifie qu'un nombre n'est ni infini ni NaN.
 
         # Construire le dictionnaire des données de change
         exchange_record = {
@@ -193,7 +192,6 @@ def extract_exchange_rate(api_url, base="GBP", target="EUR"):
             raise ValueError("Données de change manquantes.")
 
         return df
-#Contrairement à .all(), qui vérifie que toutes les conditions sont vraies, .any() vérifie qu'au moins une condition est vraie.
 
     except requests.exceptions.RequestException as e:
         print(f"Erreur API Frankfurter : {e}")
@@ -204,7 +202,7 @@ def extract_exchange_rate(api_url, base="GBP", target="EUR"):
 # PHASE 2 : TRANSFORMATION DES DONNEES
 # ==========================================
 
-# Nettoyage et validation des données de ventes. la fonction prend en entrée un DataFrame et retourne un nouveau DataFrame nettoyé.
+# Nettoyage et validation des données de ventes. 
 def clean_sales(df):
     df_clean = df.copy()
 
@@ -229,7 +227,7 @@ def clean_sales(df):
     for column in columns_to_strip:
         df_clean[column] = df_clean[column].str.strip()
 
-   # Normalisation des codes
+    # Normalisation des codes
     df_clean["country_code"] = df_clean["country_code"].str.upper()
     df_clean["channel_code"] = df_clean["channel_code"].str.upper()
 
@@ -260,7 +258,7 @@ def clean_sales(df):
     return df_clean
 
 
-# Suppression des données personnelles (RGPD)def remove_personal_data(df):
+# Suppression des données personnelles (RGPD)
 def remove_personal_data(df):
     personal_columns = [
         "customer_first_name",
@@ -270,7 +268,7 @@ def remove_personal_data(df):
     return df_rgpd
 
 
-# Préparation du référentiel pays et ajout des Pays-Bas si nécessairedef prepare_countries(df_countries, df_sales):
+# Préparation du référentiel pays et ajout des Pays-Bas si nécessaire
 def prepare_countries(df_countries, df_sales):
 
     # Sélectionner les colonnes utiles
@@ -325,11 +323,12 @@ def enrich_sales(df_sales, df_books, df_countries):
         validate="many_to_one")
 
     # Jointure avec le référentiel pays
+    #Plusieurs commandes peuvent concerner le même livre, mais chaque livre doit correspondre à une seule ligne du catalogue.
     df_enriched = df_enriched.merge(
         df_countries,
         on="country_code",
         how="left",
-        validate="many_to_one") #Plusieurs commandes peuvent concerner le même livre, mais chaque livre doit correspondre à une seule ligne du catalogue.
+        validate="many_to_one") 
 
     # Vérification des prix
     if df_enriched["price_gbp"].isna().any():
@@ -364,6 +363,7 @@ def calculate_revenue(df_sales, df_exchange_rate):
 
     return df_revenue
 
+
 # Agrégation des ventes par pays
 def aggregate_sales_by_country(df_sales):
 
@@ -374,6 +374,10 @@ def aggregate_sales_by_country(df_sales):
         total_quantity=("quantity", "sum"),
         total_revenue_gbp=("revenue_gbp", "sum"),
         total_revenue_eur=("revenue_eur", "sum"))
+
+    # Arrondir les montants financiers à deux décimales
+    df_aggregated["total_revenue_gbp"] = df_aggregated["total_revenue_gbp"].round(2)
+    df_aggregated["total_revenue_eur"] = df_aggregated["total_revenue_eur"].round(2)
 
     return df_aggregated
 
@@ -481,7 +485,10 @@ def main():
     # 1. Extraction des données
     df_sales = extract_sales(SALES_PATH)
 
-    df_countries, df_active_countries = extract_reference (REFERENCE_DB_PATH)
+    # Suppression des données personnelles (RGPD)
+    df_sales = remove_personal_data(df_sales)
+
+    df_countries, df_active_countries = extract_reference(REFERENCE_DB_PATH)
 
     df_books = extract_books(BOOKS_URL)
 
@@ -493,15 +500,13 @@ def main():
     # 2. Transformation des données
     df_sales_clean = clean_sales(df_sales)
 
-    df_sales_rgpd = remove_personal_data(df_sales_clean)
-
     df_countries_clean = prepare_countries(
         df_countries,
-        df_sales_rgpd
+        df_sales_clean
     )
 
     df_sales_enriched = enrich_sales(
-        df_sales_rgpd,
+        df_sales_clean,
         df_books,
         df_countries_clean
     )

@@ -2,6 +2,7 @@
 # API BOOKWORLD
 # ============================================================
 import sqlite3
+import secrets
 from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
 
@@ -49,9 +50,12 @@ def health():
 def get_sales_by_country(x_api_token: str | None = Header(default=None)):
  #signifie que FastAPI récupère la valeur de l'en-tête HTTP X-API-Token envoyé par le client.
  #Si aucun token n'est transmis, la valeur est None.
-    if x_api_token != API_TOKEN:
-        raise HTTPException(status_code=401, detail="Token API absent ou invalide.")
-        
+    if x_api_token is None or not secrets.compare_digest(
+        x_api_token.encode("utf-8"),
+        API_TOKEN.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401,detail="Token API absent ou invalide.")
+
     conn = get_db_connection()
 
     try:
