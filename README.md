@@ -44,7 +44,7 @@ Les données issues de ces différentes sources sont ensuite nettoyées, enrichi
 | `data/bookworld_reference.db` | Base SQLite contenant les référentiels métier. |
 | `data/bookworld_final.db` | Base SQLite finale alimentée par le pipeline. |
 
-Le fichier source `data/sales_raw.csv` est conservé localement et n'est pas publié sur GitHub en raison de la présence de données personnelles. Il doit être placé dans le dossier `data/` avant l'exécution du pipeline.
+Le fichier source `data/sales_raw.csv` est conservé localement et n'est pas publié sur GitHub en raison de la présence de données personnelles. Il doit être placé dans le dossier data/ avant l'exécution du pipeline.
 
 ## 4. Prérequis et installation
 
